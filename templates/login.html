@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🔑 {% if lang == 'ar' %}تسجيل الدخول{% else %}Login{% endif %}</h2>
+<form method="post">
+    <input type="hidden" name="lang" value="{{ lang }}">
+    <input type="text" name="username" placeholder="{% if lang == 'ar' %}اسم المستخدم{% else %}Username{% endif %}" required>
+    <input type="password" name="password" placeholder="{% if lang == 'ar' %}كلمة المرور{% else %}Password{% endif %}" required>
+    <button type="submit">{% if lang == 'ar' %}➡️ دخول{% else %}➡️ Login{% endif %}</button>
+</form>
+{% endblock %}

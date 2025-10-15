@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if lang == 'ar' %}قائمة الملفات - OSS{% else %}Files List - OSS{% endif %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e65c00, #ff9933);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .nav-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            color: white;
+        }
+        .upload-btn {
+            background: #28a745;
+        }
+        .upload-btn:hover {
+            background: #218838;
+        }
+        .logout-btn {
+            background: #dc3545;
+        }
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        .language-btn {
+            background: #17a2b8 !important;
+        }
+        .language-btn:hover {
+            background: #138496 !important;
+        }
+        
+        /* أنماط جديدة */
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .bulk-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .bulk-btn:hover {
+            background: #f8f9fa;
+        }
+        
+        .bulk-btn.delete {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+        
+        .bulk-btn.delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .file-checkbox {
+            margin-left: 10px;
+        }
+        
+        .storage-info {
+            background: #e7f3ff;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-right: 4px solid #1890ff;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .page-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .page-size-selector select {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .pagination-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .page-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            background: #007bff;
+            color: white;
+        }
+        
+        .page-btn:disabled {
+            background: #f8f9fa;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .file-actions-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dropdown-btn {
+            padding: 6px 12px;
+            background: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 4px;
+            z-index: 1;
+            left: 0;
+            text-align: right;
+        }
+        
+        .dropdown-content a {
+            color: #333;
+            padding: 8px 12px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .dropdown-content a:hover {
+            background: #f8f9fa;
+        }
+        
+        .file-actions-dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .files-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .files-table th, .files-table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+        .files-table th {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .files-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: flex-start;
+        }
+        .download-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+        .download-btn:hover {
+            background: #138496;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        .flash {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .danger { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+        }
+        .file-size {
+            direction: ltr;
+            text-align: left;
+        }
+        .oss-info {
+            text-align: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 6px;
+            color: #1565c0;
+        }
+        
+        .metadata-badge {
+            background: #6f42c1;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        
+        .storage-class {
+            background: #20c997;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📁 {% if lang == 'ar' %}قائمة الملفات في OSS{% else %}Files List in OSS{% endif %}</h2>
+
+        <div class="oss-info">
+            {% if lang == 'ar' %}
+            ☁️ <strong>التخزين السحابي</strong> - الملفات محفوظة في Alibaba Cloud OSS
+            {% else %}
+            ☁️ <strong>Cloud Storage</strong> - Files saved in Alibaba Cloud OSS
+            {% endif %}
+        </div>
+
+        <div class="nav-buttons">
+            <a href="{{ url_for('upload') }}" class="nav-btn upload-btn">
+                {% if lang == 'ar' %}📂 رفع ملف جديد{% else %}📂 Upload New File{% endif %}
+            </a>
+            
+            <!-- زر تغيير اللغة -->
+            <form action="{{ url_for('change_language') }}" method="post" style="display: inline;">
+                <input type="hidden" name="current_page" value="files">
+                <input type="hidden" name="lang" value="{{ 'en' if lang == 'ar' else 'ar' }}">
+                <button type="submit" class="nav-btn language-btn">
+                    {% if lang == 'ar' %}🌐 English{% else %}🌐 العربية{% endif %}
+                </button>
+            </form>
+            
+            <a href="{{ url_for('logout') }}" class="nav-btn logout-btn">
+                {% if lang == 'ar' %}🚪 تسجيل الخروج{% else %}🚪 Logout{% endif %}
+            </a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- إجراءات المجموعة -->
+        <div class="bulk-actions">
+            <button class="bulk-btn" onclick="selectAllFiles()">
+                {% if lang == 'ar' %}☑️ تحديد الكل{% else %}☑️ Select All{% endif %}
+            </button>
+            <button class="bulk-btn" onclick="deselectAllFiles()">
+                {% if lang == 'ar' %}◻️ إلغاء التحديد{% else %}◻️ Deselect All{% endif %}
+            </button>
+            <button class="bulk-btn delete" onclick="deleteSelectedFiles()">
+                {% if lang == 'ar' %}🗑️ حذف المحدد{% else %}🗑️ Delete Selected{% endif %}
+            </button>
+        </div>
+
+        {% if files %}
+            <table class="files-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30px;">
+                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+                        </th>
+                        <th>{% if lang == 'ar' %}اسم الملف{% else %}File Name{% endif %}</th>
+                        <th>{% if lang == 'ar' %}الحجم{% else %}Size{% endif %}</th>
+                        <th>{% if lang == 'ar' %}فئة التخزين{% else %}Storage Class{% endif %}</th>
+                        <th>{% if lang == 'ar' %}آخر تعديل{% else %}Last Modified{% endif %}</th>
+                        <th>{% if lang == 'ar' %}الإجراءات{% else %}Actions{% endif %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in files %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="file-checkbox" value="{{ file.name }}">
+                        </td>
+                        <td>
+                            <strong>{{ file.name }}</strong>
+                            {% if file.metadata %}
+                            <span class="metadata-badge" title="{% if lang == 'ar' %}بيانات وصفية{% else %}Metadata{% endif %}">M</span>
+                            {% endif %}
+                        </td>
+                        <td class="file-size">{{ "%.2f"|format(file.size / 1024) }} KB</td>
+                        <td>
+                            <span class="storage-class">Standard</span>
+                        </td>
+                        <td>{{ file.last_modified }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                {% if file.download_url %}
+                                <a href="{{ file.download_url }}" target="_blank" class="download-btn">
+                                    {% if lang == 'ar' %}📥 تحميل{% else %}📥 Download{% endif %}
+                                </a>
+                                {% endif %}
+                                
+                                <div class="file-actions-dropdown">
+                                    <button class="dropdown-btn">
+                                        {% if lang == 'ar' %}⚙️ أكثر{% else %}⚙️ More{% endif %}
+                                    </button>
+                                    <div class="dropdown-content">
+                                        {% if file.download_url %}
+                                        <a href="{{ file.download_url }}" target="_blank">
+                                            {% if lang == 'ar' %}📥 تحميل{% else %}📥 Download{% endif %}
+                                        </a>
+                                        {% endif %}
+                                        <a href="#" onclick="showFileDetails('{{ file.name }}')">
+                                            {% if lang == 'ar' %}👁️ عرض التفاصيل{% else %}👁️ View Details{% endif %}
+                                        </a>
+                                        <a href="#" onclick="generateShareLink('{{ file.name }}')">
+                                            {% if lang == 'ar' %}🔗 مشاركة الرابط{% else %}🔗 Share Link{% endif %}
+                                        </a>
+                                        <a href="#" onclick="setFileMetadata('{{ file.name }}')">
+                                            {% if lang == 'ar' %}📝 بيانات وصفية{% else %}📝 Set Metadata{% endif %}
+                                        </a>
+                                        <a href="#" style="color: #dc3545;" onclick="confirmDelete('{{ file.name }}')">
+                                            {% if lang == 'ar' %}🗑️ حذف دائم{% else %}🗑️ Permanently Delete{% endif %}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- الترقيم -->
+            <div class="pagination">
+                <div class="page-size-selector">
+                    <span>{% if lang == 'ar' %}عناصر في الصفحة:{% else %}Items per page:{% endif %}</span>
+                    <select onchange="changePageSize(this.value)">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                
+                <div class="pagination-buttons">
+                    <button class="page-btn" onclick="previousPage()" disabled>
+                        {% if lang == 'ar' %}السابق{% else %}Previous{% endif %}
+                    </button>
+                    <span style="padding: 8px 16px;">1</span>
+                    <button class="page-btn" onclick="nextPage()">
+                        {% if lang == 'ar' %}التالي{% else %}Next{% endif %}
+                    </button>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>{% if lang == 'ar' %}لا توجد ملفات في OSS بعد.{% else %}No files in OSS yet.{% endif %}</p>
+                <p>{% if lang == 'ar' %}استخدم زر "رفع ملف جديد" لإضافة ملفاتك الأولى.{% else %}Use the "Upload New File" button to add your first files.{% endif %}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function confirmDelete(filename) {
+            const lang = "{{ lang }}";
+            const message = lang === 'ar' 
+                ? `هل أنت متأكد من أنك تريد حذف الملف "${filename}" بشكل دائم؟`
+                : `Are you sure you want to permanently delete the file "${filename}"?`;
+            
+            if (confirm(message)) {
+                window.location.href = "{{ url_for('delete_file', filename='') }}" + filename;
+            }
+        }
+
+        // وظائف جديدة - تعمل مع الـAPI الحقيقي
+        function toggleSelectAll(checkbox) {
+            const fileCheckboxes = document.querySelectorAll('.file-checkbox');
+            fileCheckboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+            });
+        }
+
+        function selectAllFiles() {
+            const fileCheckboxes = document.querySelectorAll('.file-checkbox');
+            fileCheckboxes.forEach(cb => {
+                cb.checked = true;
+            });
+            document.getElementById('selectAll').checked = true;
+        }
+
+        function deselectAllFiles() {
+            const fileCheckboxes = document.querySelectorAll('.file-checkbox');
+            fileCheckboxes.forEach(cb => {
+                cb.checked = false;
+            });
+            document.getElementById('selectAll').checked = false;
+        }
+
+        async function deleteSelectedFiles() {
+            const selectedFiles = Array.from(document.querySelectorAll('.file-checkbox:checked'))
+                .map(cb => cb.value);
+            
+            if (selectedFiles.length === 0) {
+                const lang = "{{ lang }}";
+                alert(lang === 'ar' ? '⚠️ لم يتم اختيار أي ملفات' : '⚠️ No files selected');
+                return;
+            }
+
+            const lang = "{{ lang }}";
+            const message = lang === 'ar' 
+                ? `هل أنت متأكد من أنك تريد حذف ${selectedFiles.length} ملف؟`
+                : `Are you sure you want to delete ${selectedFiles.length} files?`;
+        
+            if (confirm(message)) {
+                try {
+                    const response = await fetch("{{ url_for('bulk_delete') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ files: selectedFiles })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert(result.message);
+                        location.reload(); // إعادة تحميل الصفحة لتحديث القائمة
+                    } else {
+                        alert(result.message + '\n' + (result.errors ? result.errors.join('\n') : ''));
+                    }
+                } catch (error) {
+                    alert(lang === 'ar' ? '❌ خطأ في حذف الملفات' : '❌ Error deleting files');
+                }
+            }
+        }
+
+        async function showFileDetails(filename) {
+            try {
+                const response = await fetch(`/api/file/details/${filename}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const lang = "{{ lang }}";
+                    const details = lang === 'ar' 
+                        ? `📄 تفاصيل الملف: ${data.name}
+                        
+📊 الحجم: ${(data.size / 1024).toFixed(2)} KB
+📅 آخر تعديل: ${data.last_modified}
+🔗 نوع الملف: ${data.content_type || 'غير معروف'}
+🏷️ فئة التخزين: ${data.storage_class}
+🆔 المعرف: ${data.etag}
+
+📝 البيانات الوصفية:
+${Object.entries(data.metadata || {}).map(([key, value]) => `  • ${key}: ${value}`).join('\n') || '   لا توجد بيانات وصفية'}`
+
+                        : `📄 File Details: ${data.name}
+                        
+📊 Size: ${(data.size / 1024).toFixed(2)} KB
+📅 Last Modified: ${data.last_modified}
+🔗 Content Type: ${data.content_type || 'Unknown'}
+🏷️ Storage Class: ${data.storage_class}
+🆔 ETag: ${data.etag}
+
+📝 Metadata:
+${Object.entries(data.metadata || {}).map(([key, value]) => `  • ${key}: ${value}`).join('\n') || '   No metadata'}`;
+
+                    alert(details);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                const lang = "{{ lang }}";
+                alert(lang === 'ar' ? `❌ خطأ في جلب التفاصيل: ${error.message}` : `❌ Error fetching details: ${error.message}`);
+            }
+        }
+
+        async function generateShareLink(filename) {
+            try {
+                const response = await fetch(`/api/file/share/${filename}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const lang = "{{ lang }}";
+                    const message = lang === 'ar' 
+                        ? `🔗 رابط المشاركة لـ "${filename}" (صلاحية 24 ساعة):\n\n${data.share_url}\n\nانسخ الرابط للمشاركة`
+                        : `🔗 Share link for "${filename}" (valid 24 hours):\n\n${data.share_url}\n\nCopy the link to share`;
+                    
+                    // عرض الرابط في textarea ليتمكن المستخدم من نسخه
+                    const shareText = prompt(message, data.share_url);
+                    if (shareText) {
+                        // محاولة نسخ الرابط تلقائياً
+                        navigator.clipboard.writeText(data.share_url).then(() => {
+                            alert(lang === 'ar' ? '✅ تم نسخ الرابط' : '✅ Link copied to clipboard');
+                        }).catch(() => {
+                            // إذا فشل النسخ التلقائي
+                            alert(lang === 'ar' ? '📋 الرابط جاهز للنسخ' : '📋 Link ready for copying');
+                        });
+                    }
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                const lang = "{{ lang }}";
+                alert(lang === 'ar' ? `❌ خطأ في إنشاء رابط المشاركة: ${error.message}` : `❌ Error generating share link: ${error.message}`);
+            }
+        }
+
+        async function setFileMetadata(filename) {
+            const lang = "{{ lang }}";
+            
+            // جلب البيانات الوصفية الحالية أولاً
+            try {
+                const response = await fetch(`/api/file/metadata/${filename}`);
+                const data = await response.json();
+                
+                let currentMetadata = '';
+                if (data.metadata && Object.keys(data.metadata).length > 0) {
+                    currentMetadata = Object.entries(data.metadata)
+                        .map(([key, value]) => `${key}=${value}`)
+                        .join('\n');
+                }
+
+                const promptMessage = lang === 'ar' 
+                    ? `إعداد البيانات الوصفية لـ "${filename}"\n\nأدخل البيانات الوصفية (سطر لكل خاصية، مثال:\n author=John\ndescription=Important file)\n\nالبيانات الحالية:` 
+                    : `Set metadata for "${filename}"\n\nEnter metadata (one property per line, example:\n author=John\ndescription=Important file)\n\nCurrent metadata:`;
+
+                const newMetadata = prompt(promptMessage + '\n' + currentMetadata, currentMetadata);
+                
+                if (newMetadata !== null) {
+                    // تحويل النص إلى كائن
+                    const metadataObj = {};
+                    if (newMetadata.trim()) {
+                        newMetadata.split('\n').forEach(line => {
+                            const [key, value] = line.split('=');
+                            if (key && value) {
+                                metadataObj[key.trim()] = value.trim();
+                            }
+                        });
+                    }
+
+                    // حفظ البيانات الوصفية
+                    const saveResponse = await fetch(`/api/file/metadata/${filename}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ metadata: metadataObj })
+                    });
+
+                    const result = await saveResponse.json();
+                    
+                    if (saveResponse.ok) {
+                        alert(lang === 'ar' ? '✅ تم حفظ البيانات الوصفية بنجاح' : '✅ Metadata saved successfully');
+                        location.reload(); // إعادة تحميل لتحديث الأيقونة
+                    } else {
+                        throw new Error(result.error);
+                    }
+                }
+            } catch (error) {
+                alert(lang === 'ar' ? `❌ خطأ في حفظ البيانات الوصفية: ${error.message}` : `❌ Error saving metadata: ${error.message}`);
+            }
+        }
+
+        function changePageSize(size) {
+            const lang = "{{ lang }}";
+            alert(lang === 'ar' 
+                ? `تم تغيير عدد العناصر إلى ${size} - سيتم تطبيق هذا في الإصدارات القادمة`
+                : `Changed items per page to ${size} - This will be implemented in future versions`);
+        }
+
+        function previousPage() {
+            const lang = "{{ lang }}";
+            alert(lang === 'ar' ? 'الانتقال للصفحة السابقة - قيد التطوير' : 'Going to previous page - Under development');
+        }
+
+        function nextPage() {
+            const lang = "{{ lang }}";
+            alert(lang === 'ar' ? 'الانتقال للصفحة التالية - قيد التطوير' : 'Going to next page - Under development');
+        }
+    </script>
+</body>
+</html>

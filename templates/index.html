@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>☁️ مرحباً بك في Cloud Uploader</h2>
+<p>اختر اللغة / Choose Language</p>
+<form action="{{ url_for('login') }}" method="get">
+    <input type="hidden" name="lang" value="ar">
+    <button type="submit">العربية</button>
+</form>
+<form action="{{ url_for('login') }}" method="get">
+    <input type="hidden" name="lang" value="en">
+    <button type="submit">English</button>
+</form>
+{% endblock %}

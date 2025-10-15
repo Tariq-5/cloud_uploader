@@ -1,0 +1,17 @@
+﻿# بيئة التشغيل
+*.env
+slim.env
+
+# إعدادات IDEs
+.spyproject/
+.vscode/
+.idea/
+
+# مجلدات مؤقتة
+uploads/
+__pycache__/
+*.pyc
+
+# ملفات النظام
+.DS_Store
+Thumbs.db
